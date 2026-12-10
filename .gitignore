@@ -1,0 +1,31 @@
+# Python bytecode and test/tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local-only project memory and machine-generated code graphs
+.project-memory/
+.codebase-memory/
+
+# Secrets and local environment configuration
+.env
+.env.*
+!.env.example
+.secrets/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+*.zip
+*.sha256
+
+# Local editor/OS metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
