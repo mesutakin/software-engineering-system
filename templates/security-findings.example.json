@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "target": "example-service",
+  "revision": "commit-or-release-id",
+  "scope": "Authorized source review of the authentication and account API modules only",
+  "coverage": [
+    {
+      "id": "AUTHZ-01",
+      "area": "Object-level authorization",
+      "status": "checked",
+      "evidence": ["src/api/accounts.py: account lookup and authorization path inspected"]
+    },
+    {
+      "id": "UPLOAD-01",
+      "area": "File upload handling",
+      "status": "not_applicable",
+      "evidence": ["No upload endpoint exists in the reviewed scope"]
+    }
+  ],
+  "findings": [
+    {
+      "id": "SEC-001",
+      "verdict": "verified",
+      "title": "Example: object authorization missing on one route",
+      "component": "account detail endpoint",
+      "severity": "high",
+      "impact": "A signed-in user may read another user's account data under the stated preconditions.",
+      "preconditions": "The attacker has a valid account and can supply another account identifier.",
+      "remediation": "Bind the data lookup to the authenticated principal or enforce an equivalent server-side policy.",
+      "evidence": [
+        {
+          "path": "src/api/accounts.py",
+          "location": "get_account()",
+          "observation": "The route loads by request identifier but does not check ownership before returning the record."
+        }
+      ],
+      "reproduction": "Use only an isolated authorized test fixture; do not test production accounts.",
+      "independent_verification": {
+        "status": "not_independent",
+        "reviewer": "single reviewer",
+        "evidence": "A separate reviewer was not available; this is a source-based review finding."
+      },
+      "remediation_status": "open",
+      "retest": "Not retested; remediation remains open."
+    },
+    {
+      "id": "SEC-002",
+      "verdict": "pending_evidence",
+      "title": "Example: cache key may omit tenant identifier",
+      "component": "tenant response cache",
+      "evidence": [
+        {
+          "path": "src/cache/response.py",
+          "location": "build_cache_key()",
+          "observation": "The current snippet does not show all key components; caller context must be inspected."
+        }
+      ],
+      "open_question": "Does the caller include the authenticated tenant identity in the cache key?"
+    }
+  ]
+}

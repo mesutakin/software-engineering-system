@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ses.dev/schemas/evidence.schema.json",
+  "title": "SES Typed Evidence Object v1",
+  "description": "A typed, versioned declaration of evidence. Structural validity does not prove provenance; use verify_evidence.py for read-only worktree verification.",
+  "type": "object",
+  "required": [
+    "evidence_version",
+    "kind",
+    "observation"
+  ],
+  "properties": {
+    "evidence_version": {
+      "const": 1
+    },
+    "kind": {
+      "enum": [
+        "source",
+        "test",
+        "command",
+        "scan",
+        "screenshot",
+        "device_record",
+        "review",
+        "artifact",
+        "legacy_text"
+      ]
+    },
+    "observation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192
+    },
+    "target_revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "line_start": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "line_end": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "content_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "artifact": {
+      "$ref": "#/$defs/artifact"
+    },
+    "command": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "tool_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "tool_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "exit_code": {
+      "type": "integer"
+    },
+    "config_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "viewport": {
+      "type": "object",
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "device_scale_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "device": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "app_revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "redaction_applied": {
+      "type": "boolean"
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "independent": {
+      "type": "boolean"
+    },
+    "runner_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "migration": {
+      "type": "object",
+      "required": [
+        "inferred"
+      ],
+      "properties": {
+        "inferred": {
+          "const": true
+        },
+        "source_schema_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "source"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "test",
+              "command"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "command",
+          "tool_name",
+          "tool_version",
+          "exit_code",
+          "captured_at"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "scan"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "command",
+          "tool_name",
+          "tool_version",
+          "exit_code",
+          "config_sha256",
+          "scope",
+          "captured_at",
+          "artifact"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "screenshot"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "artifact",
+          "captured_at",
+          "target_revision",
+          "viewport",
+          "redaction_applied"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "device_record"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "device",
+          "app_revision",
+          "captured_at",
+          "redaction_applied"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "review"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "reviewer",
+          "captured_at"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "artifact"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "artifact",
+          "captured_at"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "line_start"
+        ]
+      },
+      "then": {
+        "required": [
+          "line_end"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "line_end"
+        ]
+      },
+      "then": {
+        "required": [
+          "line_start"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifact": {
+      "type": "object",
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "uri": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "path"
+          ],
+          "not": {
+            "required": [
+              "uri"
+            ]
+          }
+        },
+        {
+          "required": [
+            "uri"
+          ],
+          "not": {
+            "required": [
+              "path"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": true
+    }
+  }
+}

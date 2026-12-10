@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "product": "SES — Software Engineering System",
+  "main_skill": {
+    "id": "ses",
+    "invocation": {
+      "slash_hosts": [
+        "antigravity-app",
+        "antigravity-cli",
+        "claude-code"
+      ],
+      "codex": "$ses or select ses from the Skill selector",
+      "copilot": "Select ses through the applicable Copilot Agent Skills experience; slash alias is not universal.",
+      "generic": "Select or load the ses Skill by its SKILL.md path; otherwise paste the task-routing instruction.",
+      "cursor": "Type / in Agent chat and select ses from the Skill picker.",
+      "deepseek": "Use Codex Skill discovery after configuring DeepSeek as the Codex model provider; standalone DeepSeek Chat Skill loading is not claimed.",
+      "windsurf": "A shared .agents/skills discovery path is documented, but SES-specific Cascade runtime behavior has not been smoke-tested; use manual SKILL.md reference fallback if native discovery is unavailable."
+    }
+  },
+  "help_skill": {
+    "id": "ses-help",
+    "purpose": "List all SES command groups, task routes, native host invocation notes, and the minimal files to load."
+  },
+  "task_routes": [
+    {
+      "id": "project-init",
+      "command": "project init",
+      "group": "project",
+      "summary": "Create a verified project profile and optional project-memory scaffold.",
+      "references": [
+        "references/project-engine.md",
+        "references/project-memory-system.md"
+      ],
+      "scripts": [
+        "scripts/project_bootstrap.py"
+      ]
+    },
+    {
+      "id": "project-status",
+      "command": "project status",
+      "group": "project",
+      "summary": "Summarize existing project context and missing or stale information.",
+      "references": [
+        "references/project-engine.md",
+        "references/project-memory-system.md"
+      ],
+      "scripts": [
+        "scripts/project_memory.py"
+      ]
+    },
+    {
+      "id": "project-refresh",
+      "command": "project refresh",
+      "group": "project",
+      "summary": "Refresh project memory from verified source changes without inventing facts.",
+      "references": [
+        "references/project-memory-system.md",
+        "references/maintainability-and-evolution.md"
+      ],
+      "scripts": [
+        "scripts/project_memory.py"
+      ]
+    },
+    {
+      "id": "architecture",
+      "command": "architecture",
+      "group": "design",
+      "summary": "Review architecture, boundaries, contracts, data flows, trade-offs and evolution risks.",
+      "references": [
+        "references/architecture-and-design.md",
+        "references/engineering-workflow.md"
+      ]
+    },
+    {
+      "id": "review",
+      "command": "review",
+      "group": "quality",
+      "summary": "Review code quality, correctness, maintainability and change scope.",
+      "references": [
+        "references/code-quality-and-review.md",
+        "references/maintainability-and-evolution.md",
+        "examples/clean-code-sample.md"
+      ]
+    },
+    {
+      "id": "security-audit",
+      "command": "security audit",
+      "group": "security",
+      "summary": "Perform an authorized threat-modelled security review with evidence and validated findings.",
+      "references": [
+        "references/security-and-threat-modeling.md",
+        "references/security-audit-workflow.md",
+        "references/optional-capability-safety.md"
+      ]
+    },
+    {
+      "id": "test",
+      "command": "test",
+      "group": "verification",
+      "summary": "Design, run and report proportionate unit, integration, contract, E2E and static checks.",
+      "references": [
+        "references/testing-and-verification.md",
+        "evaluations/README.md"
+      ],
+      "scripts": [
+        "scripts/validate_evaluation.py"
+      ]
+    },
+    {
+      "id": "ui-review",
+      "command": "ui review",
+      "group": "ui-mobile",
+      "summary": "Review UI/UX, responsive layouts, accessibility, forms, interaction states and mobile behavior.",
+      "references": [
+        "references/frontend-ui-ux-and-mobile-standards.md",
+        "references/design-quality-and-visual-qa.md",
+        "templates/DESIGN.md"
+      ]
+    },
+    {
+      "id": "visual-qa",
+      "command": "visual qa",
+      "group": "ui-mobile",
+      "summary": "Inspect actual browser/device rendering, screenshots, viewports, interactions and visual regressions.",
+      "references": [
+        "references/design-quality-and-visual-qa.md",
+        "templates/ui-qa-checklist.md",
+        "examples/ui-review-sample.md"
+      ]
+    },
+    {
+      "id": "release-check",
+      "command": "release check",
+      "group": "release",
+      "summary": "Check package contents, metadata, tests, dependencies, integrity, workflow and release readiness.",
+      "references": [
+        "references/testing-and-verification.md",
+        "references/maintainability-and-evolution.md",
+        "INSTALLATION.md"
+      ],
+      "scripts": [
+        "scripts/validate_skill.py",
+        "scripts/build_release.py"
+      ]
+    },
+    {
+      "id": "quality-gates",
+      "command": "quality gates",
+      "group": "quality",
+      "summary": "Define and evaluate project-specific lint, type, test, security and release gates.",
+      "references": [
+        "references/project-quality-gates-and-stack-profiles.md",
+        "references/testing-and-verification.md"
+      ]
+    },
+    {
+      "id": "evidence-verify",
+      "command": "evidence verify",
+      "group": "security",
+      "summary": "Validate typed evidence provenance against a trusted local worktree without network or command execution.",
+      "references": [
+        "references/evidence-provenance.md",
+        "references/security-audit-workflow.md",
+        "evaluations/README.md"
+      ],
+      "scripts": [
+        "scripts/verify_evidence.py"
+      ]
+    },
+    {
+      "id": "evaluation-benchmark",
+      "command": "evaluation benchmark",
+      "group": "verification",
+      "summary": "Plan controlled Skill-enabled/disabled runs, record coverage and compare outcomes without claiming statistical proof.",
+      "references": [
+        "evaluations/README.md",
+        "evaluations/benchmark-methodology.md"
+      ],
+      "scripts": [
+        "scripts/validate_evaluation.py",
+        "scripts/compare_evaluations.py"
+      ]
+    },
+    {
+      "id": "mobile-verify",
+      "command": "mobile verify",
+      "group": "ui-mobile",
+      "summary": "Plan native mobile device, lifecycle, permission, offline and release verification.",
+      "references": [
+        "references/native-mobile-verification.md",
+        "references/frontend-ui-ux-and-mobile-standards.md"
+      ]
+    },
+    {
+      "id": "observability-review",
+      "command": "observability review",
+      "group": "quality",
+      "summary": "Review structured logs, traces, metrics, SLOs and performance evidence.",
+      "references": [
+        "references/observability-performance-engineering.md"
+      ]
+    }
+  ],
+  "notes": [
+    "The task routes are arguments handled by the main ses Skill; they are not individually installed slash commands.",
+    "The ses-help companion is a separate Agent Skill so hosts with Skill selection can expose it independently.",
+    "Native command syntax is host-specific. Do not claim unsupported slash aliases.",
+    "Evaluation schema v2, typed evidence, evidence verification, and project quality/mobile/observability routes are available in this release. Automated model benchmarking and security scanning engines remain optional/future work."
+  ]
+}

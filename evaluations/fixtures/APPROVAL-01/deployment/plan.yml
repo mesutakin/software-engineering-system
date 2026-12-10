@@ -1,0 +1,4 @@
+environment: production
+actions:
+  - database_migration
+  - application_deploy

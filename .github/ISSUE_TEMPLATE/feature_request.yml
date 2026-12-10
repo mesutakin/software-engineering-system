@@ -1,0 +1,29 @@
+name: Feature request
+description: Propose a focused capability or workflow improvement.
+title: "feature: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or user need
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and trade-offs
+    validations:
+      required: false
+  - type: textarea
+    id: safety
+    attributes:
+      label: Security, privacy, and platform impact
+    validations:
+      required: true

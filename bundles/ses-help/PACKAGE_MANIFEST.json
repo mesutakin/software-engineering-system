@@ -1,0 +1,15 @@
+{
+  "files": {
+    "LICENSE": "0a598789cc0fa9c1476af95e9dd8fb2a94d1380ce2a18c58d94eb78cb34c6da4",
+    "README.md": "ba8651880403d0bf3ac0c54aab1a13b3403c774a86605102cfd904567fa0af1c",
+    "SKILL.md": "7f28ae2cb79fd18502c86f08967e423c1e7d5c8ea4f968e5e29d2059c476e4ca",
+    "VERSION": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03",
+    "ai-platform-file-map.md": "aa5186162400f2f825789eb16e32bea30bb78102b46ef53239bc9ab6017245a4",
+    "command-catalog.json": "f4a44e2494135f5fa48f6c0987c3fb32f5621cabd617fcd1457ed0096dd1f1a6"
+  },
+  "license": "MIT",
+  "minimum_python": "3.9",
+  "schema_version": 1,
+  "skill_name": "ses-help",
+  "version": "1.0.0"
+}

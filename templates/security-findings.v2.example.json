@@ -1,0 +1,26 @@
+{
+  "schema_version": 2,
+  "target": "SES v0.6.1 stabilization candidate package",
+  "revision": "working-tree-preview",
+  "scope": "Sample verifier self-reference used to demonstrate typed evidence format.",
+  "coverage": [
+    {
+      "id": "COV-SELF-01",
+      "area": "Evidence verifier source availability",
+      "status": "checked",
+      "evidence": [
+        {
+          "evidence_version": 1,
+          "kind": "source",
+          "path": "scripts/verify_evidence.py",
+          "line_start": 1,
+          "line_end": 4,
+          "content_sha256": "8fbbfdf966670f1e53cb73de9713b3bd01179efc9a8ebf655187b9b412324591",
+          "target_revision": "working-tree-preview",
+          "observation": "The verifier entry point is present in this working tree. This sample only demonstrates local evidence path/hash validation; it is not a security audit conclusion."
+        }
+      ]
+    }
+  ],
+  "findings": []
+}

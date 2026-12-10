@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "capabilities": [
+    {
+      "id": "local-db-inspector",
+      "name": "Local Database Inspector",
+      "type": "mcp",
+      "platform": ["codex", "antigravity"],
+      "description": "Read-only database schema and migration inspection for development repositories.",
+      "task_domains": ["database", "schema", "migration", "sql"],
+      "source_ref": "local administrator-maintained inventory entry",
+      "version_or_revision": "1.0.0",
+      "review_state": "reviewed",
+      "permissions": ["filesystem-read"]
+    }
+  ]
+}

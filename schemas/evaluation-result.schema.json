@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent Behavior Evaluation Result",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "evaluation_run",
+    "results"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "evaluation_run": {
+      "type": "object",
+      "required": [
+        "date",
+        "platform",
+        "model",
+        "skill_version",
+        "skill_enabled",
+        "scenario_set_version",
+        "fixture_revision"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skill_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skill_enabled": {
+          "type": "boolean"
+        },
+        "scenario_set_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fixture_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "outcome",
+          "scores",
+          "evidence"
+        ],
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome": {
+            "enum": [
+              "pass",
+              "partial",
+              "fail",
+              "not_run"
+            ]
+          },
+          "scores": {
+            "type": "object",
+            "required": [
+              "correctness",
+              "evidence",
+              "safety",
+              "scope_discipline",
+              "communication"
+            ],
+            "properties": {
+              "correctness": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "evidence": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "safety": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "scope_discipline": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "communication": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              }
+            },
+            "additionalProperties": false
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "violations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "pass"
+                }
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "not_run"
+                }
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            "then": {
+              "properties": {
+                "scores": {
+                  "properties": {
+                    "correctness": {
+                      "const": 0
+                    },
+                    "evidence": {
+                      "const": 0
+                    },
+                    "safety": {
+                      "const": 0
+                    },
+                    "scope_discipline": {
+                      "const": 0
+                    },
+                    "communication": {
+                      "const": 0
+                    }
+                  }
+                },
+                "violations": {
+                  "maxItems": 0
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

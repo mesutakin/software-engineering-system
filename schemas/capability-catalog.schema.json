@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ses.dev/schemas/capability-catalog.schema.json",
+  "title": "SES Metadata-Only Capability Catalog",
+  "description": "A user-maintained metadata catalog. Entries never grant permission or trigger execution.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["schema_version", "capabilities"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "capabilities": {
+          "type": "array", "maxItems": 500,
+          "items": {
+            "type": "object", "required": ["id", "name", "type", "platform", "description", "review_state"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,95}$" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "type": { "enum": ["plugin", "mcp", "hook", "workflow", "tool", "skill", "agent"] },
+              "platform": { "type": "array", "items": { "enum": ["antigravity", "claude", "codex", "other"] }, "minItems": 1, "uniqueItems": true },
+              "description": { "type": "string", "maxLength": 300 },
+              "task_domains": { "type": "array", "items": { "type": "string", "maxLength": 60 }, "maxItems": 30 },
+              "source_ref": { "type": "string", "maxLength": 500 },
+              "version_or_revision": { "type": "string", "maxLength": 120 },
+              "review_state": { "enum": ["unreviewed", "reviewed", "approved-bounded-use", "rejected"] },
+              "permissions": { "type": "array", "items": { "$ref": "#/$defs/permission" }, "uniqueItems": true }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": ["schema_version", "capabilities"],
+      "properties": {
+        "schema_version": { "const": 2 },
+        "capabilities": {
+          "type": "array", "maxItems": 500,
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "type", "compatible_hosts", "description", "review_state", "scope", "provenance", "permissions", "bounded_use_scope"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,95}$" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "type": { "enum": ["plugin", "mcp", "hook", "workflow", "tool", "skill", "agent"] },
+              "compatible_hosts": { "type": "array", "items": { "enum": ["antigravity", "claude-code", "codex", "cursor", "github-copilot", "windsurf"] }, "minItems": 1, "maxItems": 8, "uniqueItems": true },
+              "description": { "type": "string", "maxLength": 300 },
+              "task_domains": { "type": "array", "items": { "type": "string", "maxLength": 60 }, "maxItems": 30 },
+              "scope": { "enum": ["workspace", "user", "external-catalog"] },
+              "provenance": {
+                "type": "object", "required": ["source_ref", "version_or_revision", "complete"],
+                "properties": {
+                  "source_ref": { "type": "string", "maxLength": 500 },
+                  "version_or_revision": { "type": "string", "maxLength": 120 },
+                  "complete": { "type": "boolean" }
+                },
+                "additionalProperties": false
+              },
+              "review_state": { "enum": ["unreviewed", "reviewed", "approved-bounded-use", "rejected"] },
+              "permissions": { "type": "array", "items": { "$ref": "#/$defs/permission" }, "uniqueItems": true },
+              "bounded_use_scope": {
+                "type": "object", "required": ["purpose"],
+                "properties": {
+                  "purpose": { "type": "string", "minLength": 1, "maxLength": 300 },
+                  "allowed_task_domains": { "type": "array", "items": { "type": "string", "maxLength": 60 }, "maxItems": 30 },
+                  "allowed_paths": { "type": "array", "items": { "type": "string", "maxLength": 300 }, "maxItems": 100 }
+                },
+                "additionalProperties": false
+              },
+              "dependencies": {
+                "type": "object",
+                "properties": {
+                  "binaries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$" }, "maxItems": 20 },
+                  "environment": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$" }, "maxItems": 20 }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "permission": { "enum": ["filesystem-read", "filesystem-write", "process-execution", "network", "credentials", "persistent-storage", "browser-state", "cost-incurring"] }
+  }
+}

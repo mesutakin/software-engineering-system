@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ses.dev/schemas/capability-router-output.schema.json",
+  "title": "SES Capability Router Output v2",
+  "type": "object",
+  "required": ["schema_version", "workspace", "task", "host_platform", "discovery_coverage", "ranking_method", "ranking_limitations", "summary", "eligible_candidates", "review_only_candidates", "ineligible_candidates", "notice"],
+  "properties": {
+    "schema_version": { "const": 2 },
+    "workspace": { "type": "string" },
+    "task": { "type": "string" },
+    "host_platform": { "enum": ["all", "antigravity", "claude-code", "codex", "cursor", "github-copilot", "windsurf", "other"] },
+    "discovery_coverage": {
+      "type": "object", "required": ["status", "scanned_roots", "unscanned_notice"],
+      "properties": {
+        "status": { "enum": ["supported", "partial", "unsupported"] },
+        "scanned_roots": { "type": "array", "items": { "type": "string" } },
+        "unscanned_notice": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "ranking_method": { "const": "lexical-token-overlap" },
+    "ranking_limitations": { "type": "array", "items": { "type": "string" } },
+    "summary": {
+      "type": "object", "required": ["inventory_count", "excluded_rejected_count", "eligible_count", "review_only_count", "ineligible_count"],
+      "properties": {
+        "inventory_count": { "type": "integer", "minimum": 0 },
+        "excluded_rejected_count": { "type": "integer", "minimum": 0 },
+        "eligible_count": { "type": "integer", "minimum": 0 },
+        "review_only_count": { "type": "integer", "minimum": 0 },
+        "ineligible_count": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "eligible_candidates": { "$ref": "#/$defs/candidates" },
+    "review_only_candidates": { "$ref": "#/$defs/candidates" },
+    "ineligible_candidates": { "$ref": "#/$defs/candidates" },
+    "manual_fallback": { "type": ["object", "null"] },
+    "notice": { "type": "string" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "candidate": {
+      "type": "object", "required": ["name", "type", "compatible_hosts", "scope", "trust", "review_state", "eligibility_status", "eligibility_reasons", "required_permissions", "requires_approval_permissions", "unresolved_dependencies", "provenance", "duplicate_name", "manual_review_required", "relevance_score", "relevance_explanation", "action"],
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "compatible_hosts": { "type": "array", "items": { "type": "string" } },
+        "scope": { "type": "string" },
+        "path": { "type": "string" },
+        "description": { "type": "string" },
+        "trust": { "type": "string" },
+        "review_state": { "type": "string" },
+        "eligibility_status": { "enum": ["ELIGIBLE_BOUNDED", "REQUIRES_MANUAL_REVIEW", "NEEDS_APPROVAL", "INELIGIBLE"] },
+        "eligibility_reasons": { "type": "array", "items": { "type": "string" } },
+        "required_permissions": { "type": "array", "items": { "type": "string" } },
+        "requires_approval_permissions": { "type": "array", "items": { "type": "string" } },
+        "unresolved_dependencies": { "type": "array", "items": { "type": "string" } },
+        "provenance": { "type": "object" },
+        "duplicate_name": { "type": "boolean" },
+        "manual_review_required": { "type": "boolean" },
+        "relevance_score": { "type": "integer", "minimum": 0 },
+        "relevance_explanation": { "type": "object" },
+        "action": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "candidates": { "type": "array", "items": { "$ref": "#/$defs/candidate" }, "maxItems": 5 }
+  }
+}

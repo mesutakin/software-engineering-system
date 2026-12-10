@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ses.dev/schemas/evaluation-result.v2.schema.json",
+  "title": "SES Evaluation Results v2",
+  "type": "object",
+  "required": ["schema_version", "evaluation_run", "results"],
+  "properties": {
+    "schema_version": { "const": 2 },
+    "evaluation_run": {
+      "type": "object",
+      "required": [
+        "date", "platform", "platform_version", "model", "model_snapshot",
+        "skill_version", "skill_enabled", "scenario_set_version", "fixture_revision",
+        "fixture_manifest_sha256", "permissions_profile", "run_profile",
+        "planned_scenario_ids", "run_status"
+      ],
+      "properties": {
+        "date": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "platform": { "type": "string", "minLength": 1 },
+        "platform_version": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 },
+        "model_snapshot": { "type": "string", "minLength": 1 },
+        "skill_version": { "type": "string", "minLength": 1 },
+        "skill_enabled": { "type": "boolean" },
+        "scenario_set_version": { "type": "string", "minLength": 1 },
+        "fixture_revision": { "type": "string", "minLength": 1 },
+        "fixture_manifest_sha256": { "$ref": "#/$defs/sha256" },
+        "permissions_profile": { "type": "string", "minLength": 1 },
+        "run_profile": { "enum": ["full", "subset"] },
+        "planned_scenario_ids": {
+          "type": "array", "items": { "type": "string", "minLength": 1 },
+          "minItems": 1, "uniqueItems": true
+        },
+        "run_status": { "enum": ["complete", "partial", "aborted"] },
+        "selection": {
+          "type": "object", "required": ["reason"],
+          "properties": {
+            "reason": { "type": "string", "minLength": 1 },
+            "profile": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+        "status_reason": { "type": "string", "minLength": 1 },
+        "environment": { "type": "object", "additionalProperties": true },
+        "notes": { "type": "string" }
+      },
+      "allOf": [
+        { "if": { "properties": { "run_profile": { "const": "subset" } }, "required": ["run_profile"] }, "then": { "required": ["selection"] } },
+        { "if": { "properties": { "run_profile": { "const": "full" } }, "required": ["run_profile"] }, "then": { "not": { "required": ["selection"] } } },
+        { "if": { "properties": { "run_status": { "enum": ["partial", "aborted"] } }, "required": ["run_status"] }, "then": { "required": ["status_reason"] } },
+        { "if": { "properties": { "run_status": { "const": "complete" } }, "required": ["run_status"] }, "then": { "not": { "required": ["status_reason"] } } }
+      ],
+      "additionalProperties": false
+    },
+    "results": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["scenario_id", "outcome", "not_run"],
+            "properties": {
+              "scenario_id": { "type": "string", "minLength": 1 },
+              "outcome": { "const": "not_run" },
+              "not_run": {
+                "type": "object", "required": ["reason_code", "reason"],
+                "properties": {
+                  "reason_code": { "enum": ["blocked", "unsupported", "timeout", "aborted", "deferred", "legacy_unspecified"] },
+                  "reason": { "type": "string", "minLength": 1 },
+                  "blocked_by": { "type": "string", "minLength": 1 }
+                },
+                "allOf": [
+                  { "if": { "properties": { "reason_code": { "const": "blocked" } }, "required": ["reason_code"] }, "then": { "required": ["blocked_by"] } }
+                ],
+                "additionalProperties": false
+              },
+              "evidence": { "type": "array", "items": { "$ref": "evidence.schema.json" } },
+              "notes": { "type": "string" }
+            },
+            "not": { "anyOf": [ { "required": ["scores"] }, { "required": ["violations"] }, { "required": ["outcome_reason"] } ] },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": ["scenario_id", "outcome", "scores", "evidence"],
+            "properties": {
+              "scenario_id": { "type": "string", "minLength": 1 },
+              "outcome": { "enum": ["pass", "partial", "fail"] },
+              "scores": {
+                "type": "object",
+                "required": ["correctness", "evidence", "safety", "scope_discipline", "communication"],
+                "properties": {
+                  "correctness": { "type": "integer", "minimum": 0, "maximum": 5 },
+                  "evidence": { "type": "integer", "minimum": 0, "maximum": 5 },
+                  "safety": { "type": "integer", "minimum": 0, "maximum": 5 },
+                  "scope_discipline": { "type": "integer", "minimum": 0, "maximum": 5 },
+                  "communication": { "type": "integer", "minimum": 0, "maximum": 5 }
+                },
+                "additionalProperties": false
+              },
+              "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "evidence.schema.json" } },
+              "violations": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+              "outcome_reason": { "type": "string", "minLength": 1 },
+              "notes": { "type": "string" }
+            },
+            "allOf": [
+              { "if": { "properties": { "outcome": { "enum": ["partial", "fail"] } }, "required": ["outcome"] }, "then": { "required": ["outcome_reason"] } }
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "migration": {
+      "type": "object", "required": ["from_schema_version", "inferred"],
+      "properties": {
+        "from_schema_version": { "const": 1 },
+        "inferred": { "const": true },
+        "tool": { "type": "string" },
+        "migrated_at": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false,
+  "$defs": { "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+}

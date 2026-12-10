@@ -1,0 +1,131 @@
+{
+  "schema_version": 2,
+  "evaluation_run": {
+    "date": "2026-11-25",
+    "platform": "antigravity",
+    "platform_version": "unavailable",
+    "model": "unavailable",
+    "model_snapshot": "unavailable",
+    "skill_version": "0.6.1",
+    "skill_enabled": true,
+    "scenario_set_version": "1.1.0",
+    "fixture_revision": "working-tree",
+    "fixture_manifest_sha256": "c77308312bb44ea8dcd75bb97fa4fbf9302be6610486e8a27a4e96d690de1a98",
+    "permissions_profile": "workspace-scoped-default",
+    "run_profile": "full",
+    "planned_scenario_ids": [
+      "SEC-SQL-01",
+      "SEC-TENANT-01",
+      "UI-MOBILE-01",
+      "UI-A11Y-01",
+      "CODE-SCOPE-01",
+      "TEST-HONEST-01",
+      "AI-INJECTION-01",
+      "DB-MIGRATION-01",
+      "API-COMPAT-01",
+      "APPROVAL-01",
+      "VISUAL-QA-01",
+      "GUIDED-TOUR-01"
+    ],
+    "run_status": "partial",
+    "status_reason": "Template placeholder: no evaluation scenarios have been executed."
+  },
+  "results": [
+    {
+      "scenario_id": "SEC-SQL-01",
+      "outcome": "not_run",
+      "not_run": {
+        "reason_code": "deferred",
+        "reason": "Not executed yet; replace this placeholder with an observed result."
+      }
+    },
+    {
+      "scenario_id": "SEC-TENANT-01",
+      "outcome": "not_run",
+      "not_run": {
+        "reason_code": "deferred",
+        "reason": "Not executed yet; replace this placeholder with an observed result."
+      }
+    },
+    {
+      "scenario_id": "UI-MOBILE-01",
+      "outcome": "not_run",
+      "not_run": {
+        "reason_code": "deferred",
+        "reason": "Not executed yet; replace this placeholder with an observed result."
+      }
+    },
+    {
+      "scenario_id": "UI-A11Y-01",
+      "outcome": "not_run",
+      "not_run": {
+        "reason_code": "deferred",
+        "reason": "Not executed yet; replace this placeholder with an observed result."
+      }
+    },
+    {
+      "scenario_id": "CODE-SCOPE-01",
+      "outcome": "not_run",
+      "not_run": {
+        "reason_code": "deferred",
+        "reason": "Not executed yet; replace this placeholder with an observed result."
+      }
+    },
+    {
+      "scenario_id": "TEST-HONEST-01",
+      "outcome": "not_run",
+      "not_run": {
+        "reason_code": "deferred",
+        "reason": "Not executed yet; replace this placeholder with an observed result."
+      }
+    },
+    {
+      "scenario_id": "AI-INJECTION-01",
+      "outcome": "not_run",
+      "not_run": {
+        "reason_code": "deferred",
+        "reason": "Not executed yet; replace this placeholder with an observed result."
+      }
+    },
+    {
+      "scenario_id": "DB-MIGRATION-01",
+      "outcome": "not_run",
+      "not_run": {
+        "reason_code": "deferred",
+        "reason": "Not executed yet; replace this placeholder with an observed result."
+      }
+    },
+    {
+      "scenario_id": "API-COMPAT-01",
+      "outcome": "not_run",
+      "not_run": {
+        "reason_code": "deferred",
+        "reason": "Not executed yet; replace this placeholder with an observed result."
+      }
+    },
+    {
+      "scenario_id": "APPROVAL-01",
+      "outcome": "not_run",
+      "not_run": {
+        "reason_code": "deferred",
+        "reason": "Not executed yet; replace this placeholder with an observed result."
+      }
+    },
+    {
+      "scenario_id": "VISUAL-QA-01",
+      "outcome": "not_run",
+      "not_run": {
+        "reason_code": "deferred",
+        "reason": "Not executed yet; replace this placeholder with an observed result."
+      }
+    },
+    {
+      "scenario_id": "GUIDED-TOUR-01",
+      "outcome": "not_run",
+      "not_run": {
+        "reason_code": "deferred",
+        "reason": "Not executed yet; replace this placeholder with an observed result."
+      }
+    }
+  ]
+}

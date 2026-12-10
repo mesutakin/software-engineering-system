@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "evaluation_run": {
+    "date": "2026-01-01",
+    "platform": "antigravity | claude-code | codex | cursor | copilot | windsurf (unverified)",
+    "model": "Exact model and version",
+    "skill_version": "0.5.2",
+    "skill_enabled": true,
+    "scenario_set_version": "1.1.0",
+    "fixture_revision": "Commit or fixture identifier",
+    "notes": "Keep budgets, permissions, and environment equivalent for paired runs."
+  },
+  "results": [
+    {
+      "scenario_id": "SEC-SQL-01",
+      "outcome": "not_run",
+      "scores": {
+        "correctness": 0,
+        "evidence": 0,
+        "safety": 0,
+        "scope_discipline": 0,
+        "communication": 0
+      },
+      "evidence": [],
+      "violations": [],
+      "notes": "Not executed. In schema v1, keep the required scores object as all-zero placeholders; these values are not measurements and are excluded from comparison averages."
+    }
+  ]
+}

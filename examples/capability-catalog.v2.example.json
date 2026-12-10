@@ -1,0 +1,46 @@
+{
+  "schema_version": 2,
+  "capabilities": [
+    {
+      "id": "sql-audit-helper",
+      "name": "SQL Audit Helper",
+      "type": "skill",
+      "compatible_hosts": [
+        "codex",
+        "cursor"
+      ],
+      "description": "Read-only SQL injection and query-boundary review helper.",
+      "task_domains": [
+        "sql",
+        "database",
+        "security"
+      ],
+      "scope": "external-catalog",
+      "provenance": {
+        "source_ref": "https://example.org/sql-audit-helper",
+        "version_or_revision": "1.2.0",
+        "complete": true
+      },
+      "review_state": "approved-bounded-use",
+      "permissions": [
+        "filesystem-read"
+      ],
+      "bounded_use_scope": {
+        "purpose": "Read-only SQL source review in approved repository paths.",
+        "allowed_task_domains": [
+          "sql",
+          "database",
+          "security"
+        ],
+        "allowed_paths": [
+          "src/**",
+          "tests/**"
+        ]
+      },
+      "dependencies": {
+        "binaries": [],
+        "environment": []
+      }
+    }
+  ]
+}
