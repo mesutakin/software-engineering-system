@@ -359,7 +359,11 @@ def validate_package(root: Path = ROOT) -> List[str]:
                 errors.append("Missing or invalid name field (expected 1-64 lowercase letters/digits/hyphens, no leading/trailing/consecutive hyphen)")
             elif name != EXPECTED_SKILL_NAME:
                 errors.append(f"name '{name}' does not match expected Skill name '{EXPECTED_SKILL_NAME}'")
-            elif root.name != name:
+            # A Git repository may use a descriptive repository name (for example,
+            # "software-engineering-system") while the installable Skill package
+            # itself is named "ses". Keep the strict directory-name check for
+            # standalone package directories that are not Git worktrees.
+            elif root.name != name and not (root / ".git").exists():
                 errors.append(f"Skill package directory '{root.name}' must match frontmatter name '{name}'")
             if not description:
                 errors.append("Missing description field")
