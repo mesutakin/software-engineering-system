@@ -211,37 +211,63 @@ def _collect_memory_files(mem: Path) -> Tuple[List[Path], List[str]]:
         return [], []
     if not mem.is_dir():
         return [], [f"{MEMORY_DIRNAME} is not a directory."]
-    def _on_walk_error(exc: OSError) -> None:
-        target = exc.filename or str(mem)
-        try:
-            rel = Path(target).relative_to(mem).as_posix()
-        except ValueError:
-            rel = str(target)
-        issues.append(f"{rel}: cannot inspect memory directory ({type(exc).__name__})")
 
     files: List[Path] = []
-    for base, dirnames, filenames in os.walk(mem, followlinks=False, onerror=_on_walk_error):
-        base_path = Path(base)
-        safe_dirs = []
-        for name in dirnames:
-            candidate = base_path / name
+    pending_dirs = [mem]
+    while pending_dirs:
+        base_path = pending_dirs.pop()
+        try:
+            # Pass Path objects directly and inspect every directory explicitly.
+            # An unreadable child directory must become a reported issue rather
+            # than being silently skipped by os.walk/Path.rglob.
+            with os.scandir(base_path) as iterator:
+                entries = sorted(iterator, key=lambda entry: entry.name)
+        except OSError as exc:
+            target = exc.filename or str(base_path)
+            try:
+                rel = Path(target).relative_to(mem).as_posix()
+            except (ValueError, TypeError):
+                rel = base_path.relative_to(mem).as_posix() or "."
+            issues.append(
+                f"{rel}: cannot inspect memory directory ({type(exc).__name__})"
+            )
+            continue
+
+        child_dirs = []
+        for entry in entries:
+            candidate = base_path / entry.name
+            if entry.is_dir():
+                if _is_link_or_junction(candidate):
+                    issues.append(
+                        f"{candidate.relative_to(mem).as_posix()}: "
+                        "symlinked or junction directory is not allowed"
+                    )
+                else:
+                    child_dirs.append(candidate)
+                continue
+
             if _is_link_or_junction(candidate):
-                issues.append(f"{candidate.relative_to(mem).as_posix()}: symlinked or junction directory is not allowed")
-            else:
-                safe_dirs.append(name)
-        dirnames[:] = safe_dirs
-        for name in filenames:
-            candidate = base_path / name
-            if _is_link_or_junction(candidate):
-                issues.append(f"{candidate.relative_to(mem).as_posix()}: symlinked or junction file is not allowed")
+                issues.append(
+                    f"{candidate.relative_to(mem).as_posix()}: "
+                    "symlinked or junction file is not allowed"
+                )
                 continue
             if not candidate.is_file():
-                issues.append(f"{candidate.relative_to(mem).as_posix()}: non-regular file is not allowed")
+                issues.append(
+                    f"{candidate.relative_to(mem).as_posix()}: "
+                    "non-regular file is not allowed"
+                )
                 continue
             if candidate.suffix.lower() != ".md":
-                issues.append(f"{candidate.relative_to(mem).as_posix()}: unexpected non-Markdown memory file is not allowed")
+                issues.append(
+                    f"{candidate.relative_to(mem).as_posix()}: "
+                    "unexpected non-Markdown memory file is not allowed"
+                )
                 continue
             files.append(candidate)
+
+        pending_dirs.extend(reversed(child_dirs))
+
     return sorted(files), issues
 
 

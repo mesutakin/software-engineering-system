@@ -68,24 +68,39 @@ def create_manifest(root: Path) -> Path:
     if "MIT License" not in license_path.read_text(encoding="utf-8")[:200]:
         raise ValueError("LICENSE does not appear to be the expected MIT license text.")
 
-    def _on_walk_error(exc: OSError) -> None:
-        raise exc
-
     files: Dict[str, str] = {}
-    for base, dirnames, filenames in os.walk(root, followlinks=False, onerror=_on_walk_error):
-        base_path = Path(base)
-        kept_dirs = []
-        for name in sorted(dirnames):
+    pending_dirs = [root]
+    while pending_dirs:
+        base_path = pending_dirs.pop()
+        # Use Path objects directly with scandir. Besides avoiding os.walk's
+        # string-only traversal, this makes every directory inspection
+        # explicit: any scandir failure aborts before the manifest is written.
+        with os.scandir(base_path) as iterator:
+            entries = sorted(iterator, key=lambda entry: entry.name)
+
+        child_dirs = []
+        for entry in entries:
+            name = entry.name
             path = base_path / name
-            if _is_link_or_junction(path):
-                raise ValueError(f"Package contains a symlinked/junction directory: {path.relative_to(root).as_posix()}")
-            if name not in IGNORED_DIRS and not name.startswith(".env"):
-                kept_dirs.append(name)
-        dirnames[:] = kept_dirs
-        for name in sorted(filenames):
-            path = base_path / name
+            if entry.is_dir():
+                if _is_link_or_junction(path):
+                    raise ValueError(
+                        f"Package contains a symlinked/junction directory: "
+                        f"{path.relative_to(root).as_posix()}"
+                    )
+                if name not in IGNORED_DIRS and not name.startswith(".env"):
+                    child_dirs.append(path)
+                continue
+
             rel = path.relative_to(root).as_posix()
-            if rel in REPOSITORY_ONLY_FILES or rel == "PACKAGE_MANIFEST.json" or name in IGNORED_FILES or name == ".env" or name.startswith(".env.") or name.endswith((".pyc", ".pyo", ".swp", ".swo")):
+            if (
+                rel in REPOSITORY_ONLY_FILES
+                or rel == "PACKAGE_MANIFEST.json"
+                or name in IGNORED_FILES
+                or name == ".env"
+                or name.startswith(".env.")
+                or name.endswith((".pyc", ".pyo", ".swp", ".swo"))
+            ):
                 continue
             if _is_link_or_junction(path):
                 raise ValueError(f"Package contains a symlinked/junction file: {rel}")
@@ -96,6 +111,9 @@ def create_manifest(root: Path) -> Path:
                 if not (rel.startswith("scripts/") and rel.endswith(".py")):
                     raise ValueError(f"Unexpected executable bit: {rel}")
             files[rel] = _sha256(path)
+
+        # Reverse the sorted list because this is a LIFO stack.
+        pending_dirs.extend(reversed(child_dirs))
 
     frontmatter = skill_path.read_text(encoding="utf-8").splitlines()
     if not frontmatter or frontmatter[0] != "---":
