@@ -90,13 +90,18 @@ def _lexists(path: Path) -> bool:
 
 
 def safe_root(raw: str, *, for_init: bool = False, force_root: bool = False) -> Path:
-    root = Path(raw).expanduser().resolve(strict=True)
+    # Use an absolute lexical path for later traversal. resolve() dereferences
+    # platform aliases (notably macOS /var -> /private/var) and changes the
+    # Path objects passed to os.scandir(), making path-specific inspection
+    # and error reporting inconsistent with the caller's selected root.
+    root = Path(os.path.abspath(os.fspath(Path(raw).expanduser())))
     if not root.is_dir():
         raise ValueError(f"Project root is not an existing directory: {root}")
+    resolved_root = root.resolve(strict=True)
     if for_init:
-        if root == Path(root.anchor):
+        if resolved_root == Path(resolved_root.anchor):
             raise ValueError("Refusing to initialize project memory at a filesystem root.")
-        if root == Path.home().resolve() and not force_root:
+        if resolved_root == Path.home().resolve() and not force_root:
             raise ValueError("Refusing to initialize project memory in the home directory without --force-root.")
         has_marker = any((root / marker).exists() for marker in PROJECT_MARKERS)
         if not has_marker:

@@ -54,9 +54,14 @@ def _sha256(path: Path) -> str:
 
 
 def create_manifest(root: Path) -> Path:
-    root = root.expanduser().resolve(strict=True)
+    # Keep the caller's absolute path spelling for directory traversal.
+    # Path.resolve() rewrites valid platform aliases (for example, /var to
+    # /private/var on macOS), which can make path-based error handling and
+    # callers' filesystem identity checks disagree. abspath normalizes `..`
+    # without dereferencing symlinks in the path.
+    root = Path(os.path.abspath(os.fspath(root.expanduser())))
     if not root.is_dir():
-        raise ValueError("Package root must be a directory.")
+        raise ValueError("Package root must be an existing directory.")
     version_path = root / "VERSION"
     skill_path = root / "SKILL.md"
     license_path = root / "LICENSE"
