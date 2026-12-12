@@ -108,8 +108,8 @@ def create_manifest(root: Path) -> Path:
         if match:
             skill_name = match.group(1)
             break
-    if not skill_name or len(skill_name) > 64 or root.name != skill_name:
-        raise ValueError("SKILL.md name must be a valid Agent Skill ID and match the package directory name.")
+    if not skill_name or len(skill_name) > 64 or (root.name != skill_name and not (root / ".git").is_dir()):
+        raise ValueError("SKILL.md name must be a valid Agent Skill ID and match the package directory name (or be the root of a Git repository).")
 
     payload = {
         "schema_version": 1,
